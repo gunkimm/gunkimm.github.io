@@ -359,7 +359,7 @@ const G=new THREE.Color('#E4E4E0');
 W.forEach(w=>{const u={uTex:{value:null},uA:{value:0},uShift:{value:0},uDim:{value:0},uG:{value:new THREE.Vector3(G.r,G.g,G.b)},uVel:{value:new THREE.Vector2()},uLift:{value:0}};
   const m=new THREE.Mesh(geo,new THREE.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:FS,transparent:true}));
   m.scale.set(w.w,w.h,1);scene.add(m);w.m=m;w.cp=[];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){if(!i&&!j)continue;const c=new THREE.Mesh(geo,m.material);c.scale.copy(m.scale);c.userData.o=[i,j];scene.add(c);w.cp.push(c)}w.u=u;w.lift=0;w.dim=0;
-  const VT={bs01:'vid/bs_thumb.mp4',pt01:'vid/pt_thumb.mp4',fd01:'vid/fd_thumb.mp4',cs01:'vid/cs_thumb.mp4',je01:'vid/je_thumb.mp4',kdstrip:'vid/strip_thumb.mp4',kd35:'vid/kardia_thumb.mp4',dp01:'vid/dp_thumb.mp4'};
+  const VT={bs01:'vid/bs_thumb.mp4',fd01:'vid/fd_thumb.mp4',cs01:'vid/cs_thumb.mp4',je01:'vid/je_thumb.mp4',kdstrip:'vid/strip_thumb.mp4',kd35:'vid/kardia_thumb.mp4',dp01:'vid/dp_thumb.mp4'};
   if(VT[w.id]){const v=document.createElement('video');v.src=VT[w.id];v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.crossOrigin='anonymous';
     v.addEventListener('loadeddata',()=>{const t=new THREE.VideoTexture(v);t.minFilter=THREE.LinearFilter;u.uTex.value=t;w.ready=true},{once:true});v.play().catch(()=>{});addEventListener('pointerdown',()=>v.play().catch(()=>{}),{once:true});w.vid=v;return}
   loader.load('img/'+w.id+'.webp',t=>{t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=4;u.uTex.value=t;w.ready=true})});
