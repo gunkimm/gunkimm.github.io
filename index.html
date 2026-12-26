@@ -86,6 +86,13 @@ a.file{color:inherit;text-decoration:none;cursor:pointer}a.file:hover{box-shadow
 #panel .pn{margin-top:auto;display:flex;justify-content:space-between;border-top:1px solid var(--line2);padding-top:12px}
 #panel .pn button{font-family:var(--f-mono);font-size:11px}
 #close{position:absolute;top:calc(68px + env(safe-area-inset-top,0px));right:max(22px,env(safe-area-inset-right,0px));font-family:var(--f-mono);font-size:11px}
+/* channels (rendered from SOCIAL) */
+.social{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--f-mono);font-size:10.5px;color:var(--mute)}
+.social a{color:inherit;text-decoration:none}
+.social a:hover,.social a:focus-visible{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.elsewhere{max-width:1180px;margin:56px 0 0;padding-top:10px;border-top:1px solid var(--line2)}
+.hud.bl .social{margin-top:8px;pointer-events:auto}
+@media (max-width:760px){.hud.bl .social{display:none}}
 /* sheets */
 .sheet{position:fixed;z-index:8;inset:0;background:var(--sheet);overflow:auto;padding:calc(76px + env(safe-area-inset-top,0px)) max(28px,env(safe-area-inset-right,0px)) 60px max(28px,env(safe-area-inset-left,0px));
   opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
@@ -144,6 +151,7 @@ a.file{color:inherit;text-decoration:none;cursor:pointer}a.file:hover{box-shadow
 </div>
 <div class="hud bl mono">
   <div class="coord"><span>X <b id="cx">0</b> · Y <b id="cy">0</b></span><span class="sc">Zoom <b id="sc">100%</b></span></div>
+  <nav class="social" data-social aria-label="Elsewhere"></nav>
 </div>
 <div class="hud br mono">
   <span class="hint" id="hint">Drag to look around · click a work to open</span>
@@ -162,6 +170,7 @@ a.file{color:inherit;text-decoration:none;cursor:pointer}a.file:hover{box-shadow
 
 <section class="sheet" id="index" aria-label="Index of works">
   <div class="tblwrap"><table class="tbl"><thead><tr><th>No.</th><th></th><th>Title</th><th>Year</th><th>Medium</th><th>Size (mm)</th><th>Exhibition · award</th><th>Files</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <footer class="elsewhere"><nav class="social" data-social aria-label="Elsewhere"></nav></footer>
 </section>
 
 <section class="sheet" id="info" aria-label="About">
@@ -187,11 +196,30 @@ a.file{color:inherit;text-decoration:none;cursor:pointer}a.file:hover{box-shadow
         <li><span>2022</span>Dot.Line.Plane DDP-NFT Collecting Vol.1, Grand Prize</li>
       </ul>
       <h3>Contact</h3>
-      <ul><li><span>Mail</span><a href="mailto:gunkimm.art@gmail.com" style="color:inherit">gunkimm.art@gmail.com</a></li><li><span>IG</span><a href="https://www.instagram.com/gunkimm_art/" target="_blank" rel="noopener" style="color:inherit">@gunkimm_art</a></li></ul>
+      <ul id="contact"><li><span>Mail</span><a href="mailto:gunkimm.art@gmail.com" style="color:inherit">gunkimm.art@gmail.com</a></li></ul>
     </div>
   </div>
+  <footer class="elsewhere"><nav class="social" data-social aria-label="Elsewhere"></nav></footer>
 </section>
 
+<script>
+/* ---------- channels: one line per channel [label, url, handle] — rendered into the wall HUD, the Index and Info footers and Info › Contact ---------- */
+const SOCIAL=[
+ ['Instagram','https://www.instagram.com/gunkimm_art','@gunkimm_art'],
+ ['Threads','https://www.threads.com/@gunkimm_art','@gunkimm_art'],
+ ['Bluesky','https://bsky.app/profile/gunkimm.bsky.social','@gunkimm.bsky.social'],
+ ['YouTube','https://www.youtube.com/@gunkimm','@gunkimm'],
+ ['Pinterest','https://www.pinterest.com/gunkimm_art','gunkimm_art'],
+ ['Are.na','https://www.are.na/dong-gun-kim-jula2ky121g','Dong Gun Kim'],
+ ['Notefolio','https://notefolio.net/gunkimm','gunkimm'],
+];
+(function(){
+  const mk=(href,txt)=>{const a=document.createElement('a');a.href=href;a.target='_blank';a.rel='me noopener noreferrer';a.textContent=txt;return a};
+  document.querySelectorAll('[data-social]').forEach(n=>SOCIAL.forEach(([l,u])=>n.appendChild(mk(u,l))));
+  const c=document.getElementById('contact');
+  if(c)SOCIAL.forEach(([l,u,h])=>{const li=document.createElement('li'),sp=document.createElement('span'),a=mk(u,h);sp.textContent=l;a.style.color='inherit';li.append(sp,a);c.appendChild(li)});
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 /* ---------- data: [id, title, subtitle, year, medium, w(mm), h(mm), venue, folder, sizeKnown] ---------- */
