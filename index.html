@@ -91,7 +91,8 @@ a.file{color:inherit;text-decoration:none;cursor:pointer}a.file:hover{box-shadow
 .social a{color:inherit;text-decoration:none}
 .social a:hover,.social a:focus-visible{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
 .elsewhere{max-width:1180px;margin:56px 0 0;padding-top:10px;border-top:1px solid var(--line2)}
-.hud.bl .social{margin-top:8px;pointer-events:auto}
+.hud.bl{flex-direction:column;gap:8px}
+.hud.bl .social{pointer-events:auto;gap:4px 12px}
 @media (max-width:760px){.hud.bl .social{display:none}}
 /* sheets */
 .sheet{position:fixed;z-index:8;inset:0;background:var(--sheet);overflow:auto;padding:calc(76px + env(safe-area-inset-top,0px)) max(28px,env(safe-area-inset-right,0px)) 60px max(28px,env(safe-area-inset-left,0px));
