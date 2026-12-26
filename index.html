@@ -87,11 +87,11 @@ a.file{color:inherit;text-decoration:none;cursor:pointer}a.file:hover{box-shadow
 #panel .pn button{font-family:var(--f-mono);font-size:11px}
 #close{position:absolute;top:calc(68px + env(safe-area-inset-top,0px));right:max(22px,env(safe-area-inset-right,0px));font-family:var(--f-mono);font-size:11px}
 /* channels (rendered from SOCIAL) */
-.social{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--f-mono);font-size:10.5px;color:var(--mute)}
+.social{display:flex;flex-wrap:wrap;gap:4px 14px;background:none;box-shadow:none;padding:0;border-radius:0;font-family:var(--f-mono);font-size:10.5px;color:var(--mute)}
 .social a{color:inherit;text-decoration:none}
 .social a:hover,.social a:focus-visible{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
 .elsewhere{max-width:1180px;margin:56px 0 0;padding-top:10px;border-top:1px solid var(--line2)}
-.hud.bl{flex-direction:column;gap:8px}
+.hud.bl{flex-direction:column;align-items:flex-start;gap:8px}
 .hud.bl .social{pointer-events:auto;gap:4px 12px}
 @media (max-width:760px){.hud.bl .social{display:none}}
 /* sheets */
