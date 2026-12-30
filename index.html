@@ -1,4 +1,5 @@
 <title>Gun Kim Works</title>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="1d7aa689-e4c0-42aa-a7f1-9c70cf6b3c9d" data-domains="gunkimm.com,www.gunkimm.com"></script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500&display=swap">
@@ -477,11 +478,26 @@ function zoomAround(p,px,py,ns){cam.ts=ns;cam.tx=p.x-(px-vw/2)/ns;cam.ty=p.y-(py
 document.getElementById('zi').onclick=()=>zoomAround(worldAt(vw/2,vh/2),vw/2,vh/2,clampS(cam.ts*1.5));
 document.getElementById('zo').onclick=()=>zoomAround(worldAt(vw/2,vh/2),vw/2,vh/2,clampS(cam.ts/1.5));
 
+/* ---------- visit statistics (Umami, no cookies): works, Index and Info are sent as virtual pages (/works/<id>); viewing time counts only while the tab is visible ---------- */
+const ST=(()=>{let cur=null,ms=0,t0=0;const txt=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.trim()};
+  const send=(...a)=>{try{if(window.umami){const q=umami.track(...a);if(q&&q.catch)q.catch(()=>{})}}catch(e){}};
+  const pause=()=>{if(t0){ms+=performance.now()-t0;t0=0}},resume=()=>{if(cur&&!t0&&!document.hidden)t0=performance.now()};
+  const page=(url,title)=>send(p=>({...p,url,title})),event=(n,d)=>send(n,d);
+  const flush=()=>{pause();const s=Math.round(ms/1000);ms=0;if(cur&&s>0)event('View time',{work:cur,seconds:s})};
+  const leave=()=>{flush();cur=null};
+  const work=w=>{const n=txt(w.t);if(cur===n)return;leave();cur=n;page('/works/'+w.id,n);resume()};
+  document.addEventListener('visibilitychange',()=>document.hidden?flush():resume());addEventListener('pagehide',flush);
+  document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;
+    if(a.matches('a.file'))event('Download',{file:a.getAttribute('download')||a.getAttribute('href'),work:cur||''});
+    else if(/^mailto:/.test(a.href))event('Email click');
+    else if(a.host&&a.host!==location.host)event('Outbound link',{url:a.href})},true);
+  return{work,leave,page,event,now:()=>cur}})();
+
 /* ---------- detail ---------- */
 const ITM=a=>a.type==='img'?`<figure><img src="${a.src}" alt="${a.cap}" loading="lazy"><figcaption>${a.cap}</figcaption></figure>`:a.type==='h'?`<h4 class="mh">${a.t}</h4>`:a.type==='brief'?`<section class="brief"><h4>${a.h||'Project Brief'}</h4>${a.p.map(x=>`<p>${x}</p>`).join('')}${a.cap?`<small>${a.cap}</small>`:''}</section>`:a.type==='live'?`<figure class="live"><div class="livebox" data-src="${a.src}" data-allow="${a.allow||''}" style="${a.ratio?'aspect-ratio:'+a.ratio:''}"><button type="button" class="liverun">▶ Run here</button></div>${a.ctl?'':'<!--'}<div class="livectl" hidden><label>SCALE<input type="range" min="10" max="28" value="14" step="1"></label><output>14</output><button type="button" data-k="soup">Reseed</button><button type="button" data-k="reach">reach 5 / 10</button></div>${a.ctl?'':'-->'}<figcaption>${a.cap}</figcaption></figure>`:`<figure><video src="${a.src}" controls muted playsinline ${a.auto?'autoplay loop ':''}preload="metadata"${a.poster?` poster="${a.poster}"`:''}></video><figcaption>${a.cap}</figcaption></figure>`;
 
 const panel=document.getElementById('panel');let back=null;
-function openSel(w){if(w.link){openStrip(w);return}if(!sel)back={x:cam.tx,y:cam.ty,s:cam.ts};sel=w;const s=screenOf(w);const mob=vw<760;
+function openSel(w){if(w.link){openStrip(w);return}if(!sel)back={x:cam.tx,y:cam.ty,s:cam.ts};sel=w;ST.work(w);const s=screenOf(w);const mob=vw<760;
   const pw=(w.proj&&!mob)?Math.min(600,vw):400;const availW=mob?vw:vw-pw,availH=mob?vh*.38:vh;const ns=clampS(Math.min((availW*.78)/w.w,(availH*.74)/w.h));
   cam.ts=ns;cam.tx=s.x+(mob?0:pw/2/ns);cam.ty=s.y+(mob?vh*.2/ns:0);
   document.getElementById('dno').textContent='No. '+w.no+' / '+String(W.length).padStart(2,'0');
@@ -490,7 +506,7 @@ function openSel(w){if(w.link){openStrip(w);return}if(!sel)back={x:cam.tx,y:cam.
   const P=w.proj&&PROJ[w.proj];
   const media=document.getElementById('dmedia');panel.classList.toggle('wide',!!P);
   if(P){media.hidden=false;media.innerHTML=(P.lead||[]).map(ITM).join('')+(P.video?`<video src="${P.video}" controls muted playsinline autoplay ${P.loop?"loop ":""}preload="metadata" poster="img/${w.id}.webp"></video>`:'')+P.gallery.map(g=>`<figure><img src="img/${g[0]}.webp" alt="${P.t} — ${g[1]}" loading="lazy"><figcaption>${g[1]}</figcaption></figure>`).join('')+(P.after||[]).map(ITM).join('');
-    media.querySelectorAll('.liverun').forEach(btn=>btn.onclick=()=>{const box=btn.parentNode,fig=box.parentNode,ctl=fig.querySelector('.livectl')||document.createElement('div');const f=document.createElement('iframe');f.src=box.dataset.src;if(box.dataset.allow)f.allow=box.dataset.allow;f.title=P.t;box.innerHTML='';box.appendChild(f);ctl.hidden=false;
+    media.querySelectorAll('.liverun').forEach(btn=>btn.onclick=()=>{ST.event('Run live work',{work:ST.now()||''});const box=btn.parentNode,fig=box.parentNode,ctl=fig.querySelector('.livectl')||document.createElement('div');const f=document.createElement('iframe');f.src=box.dataset.src;if(box.dataset.allow)f.allow=box.dataset.allow;f.title=P.t;box.innerHTML='';box.appendChild(f);ctl.hidden=false;
       const W_=()=>f.contentWindow,rg=ctl.querySelector('input'),out=ctl.querySelector('output');if(!rg)return;
       rg.oninput=()=>{out.textContent=rg.value;try{W_().targetCell=+rg.value}catch(e){}};
       ctl.querySelector('[data-k=soup]').onclick=()=>{try{W_().seedField()}catch(e){}};
@@ -504,7 +520,7 @@ function openSel(w){if(w.link){openStrip(w);return}if(!sel)back={x:cam.tx,y:cam.
   const F=FILES[w.id];
   document.getElementById('df').innerHTML=`<h4><span>Files</span><span>${F?F.filter(f=>f[3]==='free').length+' / '+F.length+' free':''}</span></h4>`+(F?F.map(f=>{const tag=f[4]?'a':'div',at=f[4]?` href="${f[4]}" download="${f[1]}" target="_blank" rel="noopener"`:'';return `<${tag} class="file ${f[3]}"${at}><span class="ext">${f[0]}</span><span class="fn">${f[1]}<small>${f[5]||(f[3]==='free'?'CC0 · free to copy, modify and redistribute':'available on request')} · ${f[2]}</small></span><span class="lic ${f[3]}">${f[3]==='free'?'↓ Free':'Request'}</span></${tag}>`}).join(''):'<p class="nofile">No files available</p>');
   panel.scrollTop=0;panel.classList.add('on');panel.setAttribute('aria-hidden','false');document.getElementById('hint').textContent='← → previous · next · ESC close'}
-function closeSel(keep){if(!sel)return;sel=null;document.querySelectorAll('#dmedia iframe').forEach(f=>f.remove());const v=document.querySelector('#dmedia video');if(v)v.pause();panel.classList.remove('on');panel.setAttribute('aria-hidden','true');
+function closeSel(keep){if(!sel)return;sel=null;ST.leave();document.querySelectorAll('#dmedia iframe').forEach(f=>f.remove());const v=document.querySelector('#dmedia video');if(v)v.pause();panel.classList.remove('on');panel.setAttribute('aria-hidden','true');
   if(!keep&&back){cam.tx=back.x;cam.ty=back.y;cam.ts=back.s}back=null;document.getElementById('hint').textContent='Drag to look around · click a work to open'}
 document.getElementById('close').onclick=()=>closeSel();
 const step=d=>{if(!sel)return;openSel(W[(sel.i+d+W.length)%W.length])};
@@ -520,8 +536,8 @@ function stripLoc(){try{const l=stripfr.contentWindow.location;return{st:/\/stat
 function stripCrumb(){const c=document.getElementById('stripcrumb'),L=stripLoc(),n=stripW?String(stripW.no).padStart(2,'0'):'02';
   c.innerHTML=`<span>Works</span><span>/</span>`+(L.st?`<span>${n} KARDIA — Channel Strip</span><span>/</span><b>${L.h||'Station'} · elevation</b>`:`<b>${n} KARDIA — Channel Strip</b>`);
   document.getElementById('stripback').textContent=L.st?'← Channel strip':'← Works'}
-function openStrip(w){stripW=w;stripfr.src=w.link;stripov.hidden=false;stripCrumb();clearInterval(stripT);stripT=setInterval(stripCrumb,600);setTimeout(()=>{try{stripfr.focus()}catch(e){}},300)}
-function closeStrip(){stripov.hidden=true;stripfr.src='about:blank';clearInterval(stripT)}
+function openStrip(w){stripW=w;ST.work(w);stripfr.src=w.link;stripov.hidden=false;stripCrumb();clearInterval(stripT);stripT=setInterval(stripCrumb,600);setTimeout(()=>{try{stripfr.focus()}catch(e){}},300)}
+function closeStrip(){if(!stripov.hidden)ST.leave();stripov.hidden=true;stripfr.src='about:blank';clearInterval(stripT)}
 stripfr.addEventListener('load',stripCrumb);
 document.getElementById('stripx').onclick=closeStrip;
 document.getElementById('striphome').onclick=()=>{closeStrip();setView('wall')};
@@ -532,7 +548,7 @@ let view='wall';const rowsEl=document.getElementById('rows');
 W.forEach(w=>{const tr=document.createElement('tr');tr.className='r';tr.tabIndex=0;
   tr.innerHTML=`<td class="m">${w.no}</td><td><img src="img/${w.id}.webp" alt="" loading="lazy"></td><td>${w.t}${w.en?` <span style="color:var(--mute)">${w.en}</span>`:''}</td><td class="m">${w.yr}</td><td class="m">${w.med}</td><td class="m">${w.known?w.sw+' × '+w.sh:'—'}</td><td>${w.venue}</td><td class="m">${FILES[w.id]?FILES[w.id].filter(f=>f[3]==='free').map(f=>'<span class="dl">'+f[0]+'</span>').join(' ')||'on request':'—'}</td>`;
   const go=()=>{setView('wall');openSel(w)};tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter')go()};rowsEl.appendChild(tr)});
-function setView(v){view=v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+function setView(v){if(v!==view&&v!=='wall')ST.page('/'+v,v==='index'?'Index':'Info');view=v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
   document.getElementById('index').classList.toggle('on',v==='index');document.getElementById('info').classList.toggle('on',v==='info')}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(!stripov.hidden)closeStrip();setView(b.dataset.v)});
 
